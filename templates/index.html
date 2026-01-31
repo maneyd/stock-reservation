@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Inventory Stock Reservation System</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        input, button { margin: 5px; padding: 8px; }
+        .result { background: #f5f5f5; padding: 10px; margin: 10px 0; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e8; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <h1>Inventory Stock Reservation System - API Test</h1>
+
+    <div class="section">
+        <h3>1. Add Product</h3>
+        <input type="text" id="productName" placeholder="Product Name">
+        <input type="number" id="totalStock" placeholder="Total Stock">
+        <button onclick="addProduct()">Add Product</button>
+        <div id="addResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h3>2. Update Product Stock</h3>
+        <input type="number" id="updateProductId" placeholder="Product ID">
+        <input type="number" id="newTotalStock" placeholder="New Total Stock">
+        <button onclick="updateStock()">Update Stock</button>
+        <div id="updateResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h3>3. Reserve Stock</h3>
+        <input type="number" id="reserveProductId" placeholder="Product ID">
+        <input type="number" id="reserveQuantity" placeholder="Quantity">
+        <button onclick="reserveStock()">Reserve Stock</button>
+        <div id="reserveResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h3>4. Confirm Order</h3>
+        <input type="text" id="confirmOrderId" placeholder="Order ID">
+        <button onclick="confirmOrder()">Confirm Order</button>
+        <div id="confirmResult" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h3>5. Get Available Stock</h3>
+        <input type="number" id="stockProductId" placeholder="Product ID">
+        <button onclick="getStock()">Get Stock</button>
+        <div id="stockResult" class="result"></div>
+    </div>
+
+    <script>
+        function showResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = JSON.stringify(data, null, 2);
+            element.className = isError ? 'result error' : 'result success';
+        }
+
+        async function addProduct() {
+            const name = document.getElementById('productName').value;
+            const stock = parseInt(document.getElementById('totalStock').value);
+            
+            try {
+                const response = await fetch('/api/products', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, total_stock: stock })
+                });
+                const data = await response.json();
+                showResult('addResult', data, !response.ok);
+            } catch (error) {
+                showResult('addResult', { error: error.message }, true);
+            }
+        }
+
+        async function updateStock() {
+            const productId = document.getElementById('updateProductId').value;
+            const totalStock = parseInt(document.getElementById('newTotalStock').value);
+            
+            try {
+                const response = await fetch(`/api/products/${productId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ total_stock: totalStock })
+                });
+                const data = await response.json();
+                showResult('updateResult', data, !response.ok);
+            } catch (error) {
+                showResult('updateResult', { error: error.message }, true);
+            }
+        }
+
+        async function reserveStock() {
+            const productId = document.getElementById('reserveProductId').value;
+            const quantity = parseInt(document.getElementById('reserveQuantity').value);
+            
+            try {
+                const response = await fetch(`/api/products/${productId}/reserve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ quantity })
+                });
+                const data = await response.json();
+                showResult('reserveResult', data, !response.ok);
+            } catch (error) {
+                showResult('reserveResult', { error: error.message }, true);
+            }
+        }
+
+        async function confirmOrder() {
+            const orderId = document.getElementById('confirmOrderId').value;
+            
+            try {
+                const response = await fetch('/api/orders/confirm', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ order_id: orderId })
+                });
+                const data = await response.json();
+                showResult('confirmResult', data, !response.ok);
+            } catch (error) {
+                showResult('confirmResult', { error: error.message }, true);
+            }
+        }
+
+        async function getStock() {
+            const productId = document.getElementById('stockProductId').value;
+            
+            try {
+                const response = await fetch(`/api/products/${productId}/stock`);
+                const data = await response.json();
+                showResult('stockResult', data, !response.ok);
+            } catch (error) {
+                showResult('stockResult', { error: error.message }, true);
+            }
+        }
+    </script>
+</body>
+</html>
