@@ -1,8 +1,8 @@
 from flask import request, jsonify
 from app import app, get_db_connection, cleanup_expired_reservations
 from config import RESERVATION_EXPIRY_MINUTES
-import secrets
-import mysql.connector
+import random
+import string
 from datetime import datetime, timedelta
 
 @app.route('/api/products', methods=['POST'])
@@ -129,7 +129,7 @@ def reserve_stock(product_id):
         if available_stock < quantity:
             return jsonify({'error': 'Insufficient stock'}), 409
         
-        order_id = f"ORD-{secrets.token_hex(6).upper()}"
+        order_id = f"ORD-{''.join(random.choices(string.ascii_uppercase + string.digits, k=6))}"
         expires_at = datetime.now() + timedelta(minutes=RESERVATION_EXPIRY_MINUTES)
         
         cursor.execute(
