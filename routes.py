@@ -201,6 +201,11 @@ def confirm_order():
             (reservation_id,)
         )
         
+        cursor.execute(
+            "UPDATE products SET total_stock = total_stock - %s WHERE id = %s",
+            (quantity, product_id)
+        )
+        
         conn.commit()
         return jsonify({
             'order_id': order_id,
