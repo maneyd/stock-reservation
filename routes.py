@@ -133,17 +133,17 @@ def reserve_stock(product_id):
         expires_at = datetime.now() + timedelta(minutes=RESERVATION_EXPIRY_MINUTES)
         
         cursor.execute(
-            "INSERT INTO reservations (product_id, order_id, quantity, expires_at) VALUES (%s, %s, %s, %s)",
-            (product_id, order_id, quantity, expires_at)
-        )
-        
-        cursor.execute(
             "UPDATE products SET available_stock = %s, version = version + 1 WHERE id = %s AND version = %s",
             (available_stock - quantity, product_id, version)
         )
         
         if cursor.rowcount == 0:
             return jsonify({'error': 'Stock modified by another request'}), 409
+        
+        cursor.execute(
+            "INSERT INTO reservations (product_id, order_id, quantity, expires_at) VALUES (%s, %s, %s, %s)",
+            (product_id, order_id, quantity, expires_at)
+        )
         
         conn.commit()
         return jsonify({
